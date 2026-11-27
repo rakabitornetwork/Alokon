@@ -1,0 +1,101 @@
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { LogOut, Menu, Pill, X } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+
+import { AppSidebar } from '@/components/app-sidebar';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { routes } from '@/lib/routes';
+import { cn } from '@/lib/utils';
+
+interface AppLayoutProps {
+    title: string;
+    children: ReactNode;
+}
+
+function Brand() {
+    return (
+        <Link href={routes.dashboard} className="flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Pill className="size-5" />
+            </span>
+            <span className="flex flex-col leading-tight">
+                <span className="text-sm font-bold">SI ALOKON</span>
+                <span className="text-[11px] text-muted-foreground">Inventori &amp; Distribusi KB</span>
+            </span>
+        </Link>
+    );
+}
+
+export default function AppLayout({ title, children }: AppLayoutProps) {
+    const { props } = usePage();
+    const user = props.auth.user;
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const initials = (user?.name ?? '?')
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+
+    return (
+        <div className="min-h-svh bg-background">
+            <Head title={title} />
+
+            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-sidebar lg:flex">
+                <div className="flex h-16 items-center border-b px-5">
+                    <Brand />
+                </div>
+                <AppSidebar />
+            </aside>
+
+            <div className={cn('fixed inset-0 z-40 lg:hidden', mobileOpen ? 'pointer-events-auto' : 'pointer-events-none')}>
+                <div className={cn('absolute inset-0 bg-black/50 transition-opacity', mobileOpen ? 'opacity-100' : 'opacity-0')} onClick={() => setMobileOpen(false)} />
+                <aside className={cn('absolute inset-y-0 left-0 flex w-72 flex-col border-r bg-sidebar transition-transform', mobileOpen ? 'translate-x-0' : '-translate-x-full')}>
+                    <div className="flex h-16 items-center justify-between border-b px-5">
+                        <Brand />
+                        <Button variant="ghost" size="icon-sm" onClick={() => setMobileOpen(false)} aria-label="Tutup menu">
+                            <X />
+                        </Button>
+                    </div>
+                    <AppSidebar onNavigate={() => setMobileOpen(false)} />
+                </aside>
+            </div>
+
+            <div className="lg:pl-64">
+                <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur sm:px-6">
+                    <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Buka menu">
+                        <Menu />
+                    </Button>
+                    <h1 className="flex-1 truncate text-base font-semibold">{title}</h1>
+                    <ThemeToggle />
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button className="flex items-center gap-2 rounded-full p-0.5 pr-2 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                                <span className="flex size-8 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">{initials}</span>
+                                <span className="hidden flex-col leading-tight sm:flex">
+                                    <span className="text-sm font-medium">{user?.name}</span>
+                                    <span className="text-[11px] text-muted-foreground">{user?.role_label}</span>
+                                </span>
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>
+                                <span className="block">{user?.name}</span>
+                                <span className="block text-xs font-normal text-muted-foreground">{user?.email}</span>
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={() => router.post(routes.logout)} className="text-destructive focus:text-destructive">
+                                <LogOut />
+                                Keluar
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </header>
+
+                <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6">{children}</main>
+            </div>
+        </div>
+    );
+}
