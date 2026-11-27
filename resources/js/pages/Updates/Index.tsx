@@ -224,13 +224,9 @@ export default function UpdatesIndex({ version, requirements, status: initialSta
             {status.state !== 'idle' && <StatusCard status={status} onShowLog={() => setTerminalOpen(true)} />}
 
             <Dialog open={terminalOpen} onOpenChange={setTerminalOpen}>
-                <DialogContent className="max-w-3xl gap-3 p-4 sm:p-5">
-                    <DialogHeader>
-                        <DialogTitle>Proses pembaruan</DialogTitle>
-                        <DialogDescription>
-                            {busy ? 'Pembaruan berjalan di latar belakang; Anda boleh menutup jendela ini.' : status.state === 'success' ? 'Pembaruan selesai.' : 'Log pembaruan terakhir.'}
-                        </DialogDescription>
-                    </DialogHeader>
+                <DialogContent className="max-w-3xl gap-0 overflow-hidden border-slate-700 bg-slate-950 p-0 [&>button:last-child]:top-2.5 [&>button:last-child]:right-3 [&>button:last-child]:text-slate-400 [&>button:last-child]:hover:text-white">
+                    <DialogTitle className="sr-only">Proses pembaruan</DialogTitle>
+                    <DialogDescription className="sr-only">Log proses pembaruan aplikasi.</DialogDescription>
                     <UpdateTerminal status={status} branch={version?.branch ?? null} />
                 </DialogContent>
             </Dialog>

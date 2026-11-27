@@ -111,8 +111,8 @@ export function UpdateTerminal({ status, branch }: { status: UpdateStatus; branc
     }, [status]);
 
     return (
-        <div className="overflow-hidden rounded-xl border border-slate-700 bg-slate-950 shadow-lg" role="log" aria-live="polite" aria-label="Log proses pembaruan">
-            <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2.5">
+        <div className="overflow-hidden bg-slate-950" role="log" aria-live="polite" aria-label="Log proses pembaruan">
+            <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-900 py-2.5 pr-12 pl-4">
                 <span className="size-3 rounded-full bg-rose-500" />
                 <span className="size-3 rounded-full bg-amber-400" />
                 <span className="size-3 rounded-full bg-emerald-500" />
