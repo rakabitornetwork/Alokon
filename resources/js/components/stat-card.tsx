@@ -3,43 +3,28 @@ import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-type StatTone = 'primary' | 'info' | 'warning' | 'destructive' | 'success';
+type StatTone = 'primary' | 'info' | 'violet' | 'warning' | 'destructive' | 'success';
 
-const toneStyles: Record<StatTone, { card: string; icon: string }> = {
-    primary: {
-        card: 'border-primary/25 bg-gradient-to-br from-primary/20 via-primary/8 to-card',
-        icon: 'bg-gradient-to-br from-teal-400 to-primary text-primary-foreground shadow-primary/30',
-    },
-    info: {
-        card: 'border-sky-500/25 bg-gradient-to-br from-sky-500/20 via-indigo-500/8 to-card',
-        icon: 'bg-gradient-to-br from-sky-400 to-indigo-600 text-white shadow-sky-500/30',
-    },
-    warning: {
-        card: 'border-warning/35 bg-gradient-to-br from-warning/25 via-orange-400/8 to-card',
-        icon: 'bg-gradient-to-br from-amber-300 to-orange-500 text-white shadow-orange-500/30',
-    },
-    destructive: {
-        card: 'border-destructive/25 bg-gradient-to-br from-destructive/20 via-rose-500/8 to-card',
-        icon: 'bg-gradient-to-br from-rose-400 to-destructive text-white shadow-destructive/30',
-    },
-    success: {
-        card: 'border-success/25 bg-gradient-to-br from-success/20 via-emerald-500/8 to-card',
-        icon: 'bg-gradient-to-br from-emerald-400 to-success text-white shadow-success/30',
-    },
+const toneStyles: Record<StatTone, string> = {
+    primary: 'bg-gradient-to-br from-teal-500 via-teal-600 to-cyan-700 shadow-teal-600/30',
+    info: 'bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 shadow-blue-600/30',
+    violet: 'bg-gradient-to-br from-violet-500 via-purple-600 to-fuchsia-700 shadow-purple-600/30',
+    warning: 'bg-gradient-to-br from-amber-400 via-orange-500 to-orange-600 shadow-orange-500/30',
+    destructive: 'bg-gradient-to-br from-rose-500 via-red-600 to-red-700 shadow-red-600/30',
+    success: 'bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 shadow-emerald-600/30',
 };
 
 export function StatCard({ label, value, hint, icon: Icon, tone = 'primary' }: { label: string; value: string; hint?: string; icon: LucideIcon; tone?: StatTone }) {
-    const styles = toneStyles[tone];
-
     return (
-        <Card className={cn('flex-row items-center gap-4 px-5', styles.card)}>
-            <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-lg shadow-md', styles.icon)}>
+        <Card className={cn('relative flex-row items-center gap-4 overflow-hidden border-0 px-5 text-white shadow-lg', toneStyles[tone])}>
+            <span aria-hidden className="pointer-events-none absolute -top-8 -right-8 size-28 rounded-full bg-white/10" />
+            <span className="relative flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
                 <Icon className="size-5" />
             </span>
-            <div className="min-w-0">
-                <p className="text-sm text-muted-foreground">{label}</p>
+            <div className="relative min-w-0">
+                <p className="text-sm font-medium text-white/85">{label}</p>
                 <p className="text-2xl font-bold tracking-tight tabular-nums">{value}</p>
-                {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
+                {hint && <p className="truncate text-xs text-white/80">{hint}</p>}
             </div>
         </Card>
     );

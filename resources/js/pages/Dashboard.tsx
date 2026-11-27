@@ -48,7 +48,7 @@ export default function Dashboard({ summary, stockByCategory, monthlyFlow, expir
             />
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard label="Jenis ALOKON" value={formatNumber(summary.items)} hint={`${lowStock.length} item stok menipis`} icon={Package} tone={lowStock.length > 0 ? 'warning' : 'primary'} />
+                <StatCard label="Jenis ALOKON" value={formatNumber(summary.items)} hint={`${lowStock.length} item stok menipis`} icon={Package} tone={lowStock.length > 0 ? 'warning' : 'violet'} />
                 <StatCard label="Batch Aktif" value={formatNumber(summary.active_batches)} hint={`${expiring.length} batch ED ≤ 90 hari`} icon={Boxes} tone={expiring.length > 0 ? 'destructive' : 'primary'} />
                 <StatCard label="Faskes Tujuan" value={formatNumber(summary.facilities)} hint="Puskesmas, klinik, BPM, gudang" icon={Building2} tone="info" />
                 <StatCard label="Distribusi Bulan Ini" value={formatNumber(summary.distributed_this_month)} hint="unit keluar ke faskes" icon={Truck} tone="success" />
