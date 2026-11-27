@@ -8,9 +8,7 @@
 # Opsi:
 #   --branch NAMA        Branch Git yang ditarik (default: main)
 #   --skip-pull          Jangan menjalankan git pull (mis. kode diunggah via rsync)
-#   --skip-build         Jangan build aset frontend (public/build sudah diunggah)
 #   --skip-backup        Jangan backup database sebelum migrasi
-#   --keep-node-modules  Jangan hapus node_modules setelah build
 #   --dry-run            Tampilkan langkah tanpa menjalankannya
 #   -h, --help           Tampilkan bantuan ini
 #
@@ -19,9 +17,7 @@ set -Eeuo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BRANCH="main"
 SKIP_PULL=false
-SKIP_BUILD=false
 SKIP_BACKUP=false
-KEEP_NODE_MODULES=false
 DRY_RUN=false
 BACKUP_RETENTION_DAYS=14
 APP_IS_DOWN=false
@@ -47,7 +43,7 @@ run() {
 }
 
 usage() {
-    sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '3,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -55,9 +51,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --branch) BRANCH="${2:?--branch membutuhkan nama branch}"; shift 2 ;;
         --skip-pull) SKIP_PULL=true; shift ;;
-        --skip-build) SKIP_BUILD=true; shift ;;
         --skip-backup) SKIP_BACKUP=true; shift ;;
-        --keep-node-modules) KEEP_NODE_MODULES=true; shift ;;
         --dry-run) DRY_RUN=true; shift ;;
         -h|--help) usage ;;
         *) fail "Opsi tidak dikenal: $1 (lihat --help)" ;;
@@ -201,22 +195,13 @@ step "Migrasi database"
 run php artisan migrate --force
 
 # ---------------------------------------------------------------------------
-step "Build aset frontend"
+step "Memeriksa aset frontend"
 # ---------------------------------------------------------------------------
-if $SKIP_BUILD; then
-    info "Dilewati (--skip-build)."
-    [[ -f public/build/manifest.json ]] || warn "public/build/manifest.json tidak ada — halaman tidak akan tampil tanpa aset."
-elif command -v npm >/dev/null; then
-    run npm ci --no-audit --no-fund
-    run npm run build
-
-    if ! $KEEP_NODE_MODULES; then
-        run rm -rf node_modules
-    fi
-elif [[ -f public/build/manifest.json ]]; then
-    warn "npm tidak ditemukan; memakai aset yang sudah ada di public/build."
+# Aset tidak di-build di server: build di komputer lokal (npm run build), lalu commit/unggah public/build.
+if [[ -f public/build/manifest.json ]]; then
+    info "public/build/manifest.json ditemukan."
 else
-    fail "npm tidak ditemukan dan public/build belum ada. Instal Node.js atau unggah public/build lalu pakai --skip-build."
+    warn "public/build/manifest.json tidak ada — halaman tidak akan tampil. Build di lokal lalu unggah public/build."
 fi
 
 # ---------------------------------------------------------------------------

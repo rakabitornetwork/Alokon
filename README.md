@@ -381,7 +381,7 @@ Urutan yang dijalankan skrip:
 4. `composer install --no-dev --optimize-autoloader`.
 5. **Backup database** ke `storage/app/private/backups/` (MySQL/MariaDB, PostgreSQL, atau SQLite), retensi 14 hari.
 6. `php artisan migrate --force`.
-7. `npm ci && npm run build`, lalu `node_modules` dihapus.
+7. Memeriksa `public/build/manifest.json`. Aset **tidak** di-build di VPS (lihat contoh di bawah).
 8. Perbaikan izin `storage/` dan `bootstrap/cache/`, lalu `php artisan optimize`.
 9. Reload PHP-FPM, bila pengguna punya akses `sudo` tanpa sandi untuk perintah itu.
 10. Aplikasi diaktifkan kembali, lalu dicek lewat `APP_URL/up`.
@@ -393,12 +393,10 @@ Jika salah satu langkah gagal, skrip otomatis menjalankan `php artisan up` agar 
 | `--dry-run` | Tampilkan langkah tanpa menjalankannya. Coba ini dulu. |
 | `--branch NAMA` | Tarik branch selain `main` |
 | `--skip-pull` | Jangan `git pull` (kode sudah diunggah manual) |
-| `--skip-build` | Jangan build aset (folder `public/build/` sudah diunggah dari komputer lokal) |
 | `--skip-backup` | Lewati backup database |
-| `--keep-node-modules` | Jangan hapus `node_modules` setelah build |
 | `-h`, `--help` | Tampilkan bantuan |
 
-Contoh untuk VPS tanpa Node.js, dengan aset di-build di komputer lokal:
+Aset frontend harus di-build di komputer lokal (folder `public/build/` ikut di-commit atau diunggah), misalnya:
 
 ```bash
 # di komputer lokal
@@ -406,7 +404,7 @@ npm run build
 rsync -avz --exclude node_modules --exclude vendor --exclude .env ./ user@IP_VPS:/var/www/alokon/
 
 # di VPS
-bash deploy.sh --skip-build
+bash deploy.sh
 ```
 
 Agar PHP-FPM bisa di-reload tanpa memasukkan sandi, izinkan perintah itu saja lewat `sudo visudo -f /etc/sudoers.d/alokon-deploy` (ganti `deployer` dengan nama pengguna Anda):
