@@ -65,19 +65,19 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             </div>
 
             <div className="flex min-h-svh flex-col lg:pl-64">
-                <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-teal-900/10 bg-gradient-to-r from-white via-teal-50 to-teal-100 px-4 text-teal-950 shadow-md dark:border-white/10 dark:from-slate-900 dark:via-teal-950 dark:to-slate-900 dark:text-white sm:px-6">
-                    <Button variant="ghost" size="icon" className="text-teal-900 hover:bg-teal-900/10 hover:text-teal-950 dark:text-white dark:hover:bg-white/10 dark:hover:text-white lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Buka menu">
+                <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/40 bg-transparent px-4 backdrop-blur-md sm:px-6">
+                    <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Buka menu">
                         <Menu />
                     </Button>
                     <h1 className="flex-1 truncate text-base font-semibold">{title}</h1>
                     <ThemeToggle />
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <button className="flex items-center gap-2 rounded-full p-0.5 pr-2 text-left outline-none hover:bg-teal-900/10 dark:hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                                <span className="flex size-8 items-center justify-center rounded-full bg-teal-700/15 text-xs font-semibold text-teal-900 ring-1 ring-teal-700/25 dark:bg-white/20 dark:text-white dark:ring-white/30">{initials}</span>
+                            <button className="flex items-center gap-2 rounded-full p-0.5 pr-2 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                                <span className="flex size-8 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">{initials}</span>
                                 <span className="hidden flex-col leading-tight sm:flex">
                                     <span className="text-sm font-medium">{user?.name}</span>
-                                    <span className="text-[11px] text-teal-800/70 dark:text-teal-100/75">{user?.role_label}</span>
+                                    <span className="text-[11px] text-muted-foreground">{user?.role_label}</span>
                                 </span>
                             </button>
                         </DropdownMenuTrigger>
