@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { AlertTriangle, CheckCircle2, CircleDashed, CloudDownload, GitCommitHorizontal, Loader2, MinusCircle, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, CloudDownload, GitCommitHorizontal, Loader2, RefreshCw, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
@@ -8,11 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { UpdateTerminal } from '@/components/updates/update-terminal';
 import { useJson } from '@/hooks/use-json';
 import AppLayout from '@/layouts/app-layout';
 import { routes } from '@/lib/routes';
-import { cn } from '@/lib/utils';
-import type { UpdateCheck, UpdateRequirement, UpdateStatus, UpdateStep, UpdateVersion } from '@/types';
+import type { UpdateCheck, UpdateRequirement, UpdateStatus, UpdateVersion } from '@/types';
 
 interface UpdatesProps {
     version: UpdateVersion | null;
@@ -26,24 +26,7 @@ function formatDateTime(value: string | null): string {
     return value ? dateTimeFormatter.format(new Date(value)) : '-';
 }
 
-function StepIcon({ status }: { status: UpdateStep['status'] }) {
-    const className = 'mt-0.5 size-4 shrink-0';
-
-    switch (status) {
-        case 'done':
-            return <CheckCircle2 className={cn(className, 'text-success')} />;
-        case 'running':
-            return <Loader2 className={cn(className, 'animate-spin text-primary')} />;
-        case 'failed':
-            return <XCircle className={cn(className, 'text-destructive')} />;
-        case 'skipped':
-            return <MinusCircle className={cn(className, 'text-muted-foreground')} />;
-        default:
-            return <CircleDashed className={cn(className, 'text-muted-foreground')} />;
-    }
-}
-
-function ProgressCard({ status }: { status: UpdateStatus }) {
+function ProgressCard({ status, branch }: { status: UpdateStatus; branch: string | null }) {
     const stateBadge = {
         queued: <Badge variant="warning">Mengantre</Badge>,
         running: <Badge variant="warning">Berjalan</Badge>,
@@ -65,26 +48,8 @@ function ProgressCard({ status }: { status: UpdateStatus }) {
                 {stateBadge}
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-                {status.error && (
-                    <div className="flex gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                        <pre className="font-sans text-wrap break-words whitespace-pre-wrap">{status.error}</pre>
-                    </div>
-                )}
+                <UpdateTerminal status={status} branch={branch} />
                 {status.state === 'failed' && status.backup && <p className="text-sm text-muted-foreground">Backup database sebelum pembaruan: {status.backup}</p>}
-                <ol className="flex flex-col gap-3">
-                    {status.steps.map((step) => (
-                        <li key={step.key} className="flex gap-3">
-                            <StepIcon status={step.status} />
-                            <div className="min-w-0 flex-1">
-                                <p className={cn('text-sm font-medium', step.status === 'pending' && 'text-muted-foreground')}>{step.label}</p>
-                                {step.output && step.status !== 'pending' && (
-                                    <pre className="mt-1 max-h-40 overflow-auto rounded-md bg-muted p-2 font-mono text-xs break-words whitespace-pre-wrap text-muted-foreground">{step.output}</pre>
-                                )}
-                            </div>
-                        </li>
-                    ))}
-                </ol>
                 {status.state === 'success' && <p className="text-sm text-muted-foreground">Selesai. Muat ulang halaman bila tampilan belum berubah.</p>}
             </CardContent>
         </Card>
@@ -246,7 +211,7 @@ export default function UpdatesIndex({ version, requirements, status: initialSta
                 </CardContent>
             </Card>
 
-            {status.state !== 'idle' && <ProgressCard status={status} />}
+            {status.state !== 'idle' && <ProgressCard status={status} branch={version?.branch ?? null} />}
 
             <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
                 <DialogContent>
