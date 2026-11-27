@@ -40,6 +40,9 @@ class AppUpdater
 
     private const BACKUP_RETENTION_DAYS = 14;
 
+    /** Local edits under these paths are ignored (and reset before pulling). */
+    private const DIRTY_PATHSPEC = ['.', ':(exclude)public/build'];
+
     /** @var array<string, string> */
     private const STEPS = [
         'fetch' => 'Memeriksa repositori dan mengambil pembaruan',
@@ -113,7 +116,7 @@ class AppUpdater
 
         if ($processesAllowed && $gitPath !== null && $hasRepository) {
             $remote = $this->git(['remote', 'get-url', 'origin']);
-            $dirty = $this->git(['status', '--porcelain', '--untracked-files=no']);
+            $dirty = $this->git(['status', '--porcelain', '--untracked-files=no', '--', ...self::DIRTY_PATHSPEC]);
 
             $checks[] = ['key' => 'remote', 'label' => 'Remote "origin" terkonfigurasi', 'ok' => $remote->successful(), 'detail' => $remote->successful() ? $this->redact(trim($remote->output())) : 'Remote origin belum diatur'];
             $checks[] = ['key' => 'clean', 'label' => 'Tidak ada perubahan lokal pada file terlacak', 'ok' => $dirty->successful() && trim($dirty->output()) === '', 'detail' => trim($dirty->output()) === '' ? 'Bersih' : 'Ada file yang diubah di server; commit atau kembalikan dulu'];
@@ -243,7 +246,7 @@ class AppUpdater
             $current = 'fetch';
             $branch = $this->step('fetch', function (): string {
                 $branch = $this->currentBranch();
-                $dirty = $this->mustSucceed($this->git(['status', '--porcelain', '--untracked-files=no']), 'Gagal membaca status repositori');
+                $dirty = $this->mustSucceed($this->git(['status', '--porcelain', '--untracked-files=no', '--', ...self::DIRTY_PATHSPEC]), 'Gagal membaca status repositori');
 
                 if (trim($dirty) !== '') {
                     throw new RuntimeException("Ada perubahan lokal pada file terlacak:\n".trim($dirty));
@@ -284,7 +287,12 @@ class AppUpdater
             }
 
             $current = 'pull';
-            $this->step('pull', fn (): string => $this->mustSucceed($this->git(['pull', '--ff-only', 'origin', $branch], 300), 'git pull gagal'));
+            $this->step('pull', function () use ($branch): string {
+                // public/build is Git-managed build output; drop stale local copies so the pull cannot conflict.
+                $this->git(['checkout', '--', 'public/build']);
+
+                return $this->mustSucceed($this->git(['pull', '--ff-only', 'origin', $branch], 300), 'git pull gagal');
+            });
 
             $current = 'dependencies';
             $this->step('dependencies', fn (): string => $this->runCommand([

@@ -117,6 +117,8 @@ if $SKIP_PULL; then
     info "Dilewati (--skip-pull)."
 elif [[ -d .git ]]; then
     run git fetch --prune origin
+    # public/build adalah hasil build yang dikelola Git; buang perubahan lokal (mis. dari build lama di server) agar pull tidak bentrok.
+    [[ -d public/build ]] && run git checkout -- public/build
     run git checkout "$BRANCH"
     run git pull --ff-only origin "$BRANCH"
 else
