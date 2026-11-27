@@ -97,7 +97,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
 
                 return (
                     <div key={group.label} className="flex flex-col gap-1">
-                        <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{group.label}</p>
+                        <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-teal-800/60 uppercase dark:text-teal-200/60">{group.label}</p>
                         {items.map((item) => {
                             const active = isActive(url, item.href);
 
@@ -108,14 +108,14 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                                     onClick={onNavigate}
                                     prefetch
                                     className={cn(
-                                        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
-                                        active && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary',
+                                        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-teal-900/80 transition-colors hover:bg-teal-900/10 hover:text-teal-950 dark:text-teal-50/80 dark:hover:bg-white/10 dark:hover:text-white',
+                                        active && 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-700/25 hover:text-white dark:from-white/25 dark:to-white/10 dark:shadow-sm dark:ring-1 dark:ring-white/20 dark:hover:text-white',
                                     )}
                                 >
                                     <item.icon className="size-4" />
                                     <span className="flex-1">{item.title}</span>
                                     {item.badge === 'expiring' && expiringCount > 0 && (
-                                        <span className="rounded-full bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold text-destructive">
+                                        <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                                             {expiringCount}
                                         </span>
                                     )}

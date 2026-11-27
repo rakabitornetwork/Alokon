@@ -16,7 +16,7 @@ export function ThemeToggle() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Ganti tema">
+                <Button variant="ghost" size="icon" className="text-teal-900 hover:bg-teal-900/10 hover:text-teal-950 dark:text-white dark:hover:bg-white/10 dark:hover:text-white" aria-label="Ganti tema">
                     <Sun className="size-4 dark:hidden" />
                     <Moon className="hidden size-4 dark:block" />
                 </Button>
