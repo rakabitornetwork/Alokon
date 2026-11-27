@@ -97,7 +97,9 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
                 <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6">{children}</main>
 
-                <AppFooter className="mx-auto w-full max-w-7xl border-t px-4 py-4 sm:px-6" />
+                <div className="sticky bottom-0 z-10 border-t bg-background/95 backdrop-blur">
+                    <AppFooter className="mx-auto w-full max-w-7xl px-4 py-3 sm:px-6" />
+                </div>
             </div>
         </div>
     );
