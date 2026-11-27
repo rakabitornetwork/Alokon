@@ -3,6 +3,7 @@ import {
     ArrowDownToLine,
     ArrowUpFromLine,
     Boxes,
+    CloudDownload,
     Building2,
     ClipboardCheck,
     FileSpreadsheet,
@@ -65,7 +66,10 @@ const navigation: NavGroup[] = [
     },
     {
         label: 'Administrasi',
-        items: [{ title: 'Pengguna', href: routes.users.index, icon: Users, adminOnly: true }],
+        items: [
+            { title: 'Pengguna', href: routes.users.index, icon: Users, adminOnly: true },
+            { title: 'Pembaruan Aplikasi', href: routes.updates.index, icon: CloudDownload, adminOnly: true },
+        ],
     },
 ];
 

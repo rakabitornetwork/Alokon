@@ -7,6 +7,7 @@ export const routes = {
     contraceptives: { index: '/contraceptives', show: (id: number) => `/contraceptives/${id}` },
     facilities: { index: '/facilities', show: (id: number) => `/facilities/${id}` },
     users: { index: '/users', show: (id: number) => `/users/${id}` },
+    updates: { index: '/updates', check: '/updates/check', status: '/updates/status', store: '/updates' },
     batches: { index: '/batches', lookup: '/batches/lookup' },
     transactions: {
         index: '/transactions',

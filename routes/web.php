@@ -12,6 +12,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StockInController;
 use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\StockTransactionController;
+use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,5 +63,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('facilities/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
 
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        Route::prefix('updates')->name('updates.')->group(function () {
+            Route::get('/', [UpdateController::class, 'index'])->name('index');
+            Route::get('check', [UpdateController::class, 'check'])->name('check');
+            Route::get('status', [UpdateController::class, 'status'])->name('status');
+            Route::post('/', [UpdateController::class, 'store'])->middleware('throttle:5,1')->name('store');
+        });
     });
 });

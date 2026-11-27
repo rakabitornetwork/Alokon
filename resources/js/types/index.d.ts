@@ -216,3 +216,52 @@ declare module '@inertiajs/core' {
         flashDataType: { toast?: Toast };
     }
 }
+
+export interface UpdateVersion {
+    hash: string;
+    short_hash: string;
+    subject: string;
+    date: string;
+    branch: string;
+}
+
+export interface UpdateRequirement {
+    key: string;
+    label: string;
+    ok: boolean;
+    detail: string;
+}
+
+export interface UpdateCommit {
+    hash: string;
+    subject: string;
+    author: string;
+    date: string;
+}
+
+export interface UpdateCheck {
+    branch: string;
+    behind: number;
+    commits: UpdateCommit[];
+}
+
+export type UpdateState = 'idle' | 'queued' | 'running' | 'success' | 'failed';
+export type UpdateStepStatus = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
+
+export interface UpdateStep {
+    key: string;
+    label: string;
+    status: UpdateStepStatus;
+    output: string | null;
+}
+
+export interface UpdateStatus {
+    state: UpdateState;
+    started_at: string | null;
+    finished_at: string | null;
+    from: string | null;
+    to: string | null;
+    error: string | null;
+    backup: string | null;
+    steps: UpdateStep[];
+}
