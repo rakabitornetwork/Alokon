@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { CheckCircle2, CloudDownload, GitCommitHorizontal, Loader2, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, CloudDownload, GitCommitHorizontal, Loader2, RefreshCw, SquareTerminal, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { EmptyState } from '@/components/empty-state';
@@ -26,7 +26,7 @@ function formatDateTime(value: string | null): string {
     return value ? dateTimeFormatter.format(new Date(value)) : '-';
 }
 
-function ProgressCard({ status, branch }: { status: UpdateStatus; branch: string | null }) {
+function StatusCard({ status, onShowLog }: { status: UpdateStatus; onShowLog: () => void }) {
     const stateBadge = {
         queued: <Badge variant="warning">Mengantre</Badge>,
         running: <Badge variant="warning">Berjalan</Badge>,
@@ -39,19 +39,21 @@ function ProgressCard({ status, branch }: { status: UpdateStatus; branch: string
         <Card>
             <CardHeader>
                 <div>
-                    <CardTitle>Progres pembaruan</CardTitle>
+                    <CardTitle className="flex items-center gap-2">Status pembaruan {stateBadge}</CardTitle>
                     <CardDescription>
                         Dimulai {formatDateTime(status.started_at)}
                         {status.finished_at && ` · selesai ${formatDateTime(status.finished_at)}`}
                     </CardDescription>
                 </div>
-                {stateBadge}
+                <Button variant="outline" size="sm" onClick={onShowLog}>
+                    <SquareTerminal /> Lihat log
+                </Button>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-                <UpdateTerminal status={status} branch={branch} />
-                {status.state === 'failed' && status.backup && <p className="text-sm text-muted-foreground">Backup database sebelum pembaruan: {status.backup}</p>}
-                {status.state === 'success' && <p className="text-sm text-muted-foreground">Selesai. Muat ulang halaman bila tampilan belum berubah.</p>}
-            </CardContent>
+            {status.state === 'failed' && status.backup && (
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">Backup database sebelum pembaruan: {status.backup}</p>
+                </CardContent>
+            )}
         </Card>
     );
 }
@@ -62,12 +64,20 @@ export default function UpdatesIndex({ version, requirements, status: initialSta
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [skipBackup, setSkipBackup] = useState(false);
     const [starting, setStarting] = useState(false);
+    const [terminalOpen, setTerminalOpen] = useState(false);
     const check = useJson<UpdateCheck>(checkUrl);
 
     const busy = status.state === 'queued' || status.state === 'running';
     const ready = requirements.every((requirement) => requirement.ok);
 
     useEffect(() => setStatus(initialStatus), [initialStatus]);
+
+    // Pop the terminal open whenever an update starts (or is already running when the page loads).
+    useEffect(() => {
+        if (busy) {
+            setTerminalOpen(true);
+        }
+    }, [busy]);
 
     useEffect(() => {
         if (!busy) {
@@ -211,7 +221,19 @@ export default function UpdatesIndex({ version, requirements, status: initialSta
                 </CardContent>
             </Card>
 
-            {status.state !== 'idle' && <ProgressCard status={status} branch={version?.branch ?? null} />}
+            {status.state !== 'idle' && <StatusCard status={status} onShowLog={() => setTerminalOpen(true)} />}
+
+            <Dialog open={terminalOpen} onOpenChange={setTerminalOpen}>
+                <DialogContent className="max-w-3xl gap-3 p-4 sm:p-5">
+                    <DialogHeader>
+                        <DialogTitle>Proses pembaruan</DialogTitle>
+                        <DialogDescription>
+                            {busy ? 'Pembaruan berjalan di latar belakang; Anda boleh menutup jendela ini.' : status.state === 'success' ? 'Pembaruan selesai.' : 'Log pembaruan terakhir.'}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <UpdateTerminal status={status} branch={version?.branch ?? null} />
+                </DialogContent>
+            </Dialog>
 
             <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
                 <DialogContent>
