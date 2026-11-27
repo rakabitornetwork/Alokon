@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { KeyRound, LoaderCircle, LogIn, Pill, ShieldCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
 
+import { AppFooter } from '@/components/app-footer';
 import { FormField } from '@/components/form-field';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -71,7 +72,7 @@ export default function Login({ demoCredentials }: LoginProps) {
                 <div className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-white/10" />
             </div>
 
-            <div className="flex items-center justify-center p-6">
+            <div className="relative flex items-center justify-center p-6 pb-20">
                 <div className="flex w-full max-w-sm flex-col gap-6">
                     <div className="flex flex-col gap-1 text-center lg:text-left">
                         <span className="mx-auto mb-2 flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground lg:hidden">
@@ -141,6 +142,7 @@ export default function Login({ demoCredentials }: LoginProps) {
                         </p>
                     )}
                 </div>
+                <AppFooter className="absolute inset-x-6 bottom-4" />
             </div>
         </div>
     );

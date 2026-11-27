@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { LogOut, Menu, Pill, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
+import { AppFooter } from '@/components/app-footer';
 import { AppSidebar } from '@/components/app-sidebar';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                 </aside>
             </div>
 
-            <div className="lg:pl-64">
+            <div className="flex min-h-svh flex-col lg:pl-64">
                 <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-teal-900/10 bg-gradient-to-r from-white via-teal-50 to-teal-100 px-4 text-teal-950 shadow-md dark:border-white/10 dark:from-slate-900 dark:via-teal-950 dark:to-slate-900 dark:text-white sm:px-6">
                     <Button variant="ghost" size="icon" className="text-teal-900 hover:bg-teal-900/10 hover:text-teal-950 dark:text-white dark:hover:bg-white/10 dark:hover:text-white lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Buka menu">
                         <Menu />
@@ -94,7 +95,9 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     </DropdownMenu>
                 </header>
 
-                <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6">{children}</main>
+                <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6">{children}</main>
+
+                <AppFooter className="mx-auto w-full max-w-7xl border-t px-4 py-4 sm:px-6" />
             </div>
         </div>
     );
